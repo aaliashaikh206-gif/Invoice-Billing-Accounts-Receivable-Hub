@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import AuthLayout from '../components/auth/AuthLayout';
-import { authenticateUser } from '../utils/authStorage';
+import { authenticateUser, DEMO_ACCOUNTS } from '../utils/authStorage';
 
 export default function LoginPage({ onAuthSuccess }) {
   const navigate = useNavigate();
@@ -13,6 +13,13 @@ export default function LoginPage({ onAuthSuccess }) {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [forgotNotice, setForgotNotice] = useState('');
+
+  const handleQuickFill = (account) => {
+    setEmail(account.email);
+    setPassword(account.password);
+    setError('');
+    setForgotNotice('');
+  };
 
   const handleForgotPassword = () => {
     setError('');
@@ -59,6 +66,35 @@ export default function LoginPage({ onAuthSuccess }) {
       heading="Sign in to your workspace"
       subheading="Access your billing, receivables, and client ledger."
     >
+      {/* Demo Role Quick-Fill */}
+      <div className="mb-6 rounded-xl bg-[#FAF7F2] border border-[#E6E0D4] p-3.5">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
+            Quick Demo Credentials
+          </span>
+          <span className="text-[11px] text-[#64748b]">1-click fill</span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {DEMO_ACCOUNTS.map((acc) => {
+            const isSelected = email === acc.email;
+            return (
+              <button
+                key={acc.id}
+                type="button"
+                onClick={() => handleQuickFill(acc)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                  isSelected
+                    ? 'bg-gradient-to-r from-[#F5B700] via-[#E39600] to-[#C87600] text-white border-transparent shadow-sm'
+                    : 'bg-white text-[#1e293b] border-[#E6E0D4] hover:bg-amber-50'
+                }`}
+              >
+                {acc.role === 'admin' ? 'Admin' : acc.role === 'manager' ? 'Manager' : 'Client'}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {error && (
         <div
           role="alert"

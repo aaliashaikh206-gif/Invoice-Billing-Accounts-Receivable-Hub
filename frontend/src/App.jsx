@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
-import SessionPreviewPage from './pages/SessionPreviewPage';
 import AdminLayout from './components/layout/AdminLayout';
 import ManagerLayout from './components/layout/ManagerLayout';
 import PortalLayout from './components/layout/PortalLayout';
@@ -24,79 +23,63 @@ import SettingsPage from './pages/admin/SettingsPage';
 import { BillingProvider } from './context/BillingContext';
 import { clearSession, getActiveSession } from './utils/authStorage';
 
+function getHomeRoute(session) {
+  if (!session) return '/login';
+  if (session.role === 'admin') return '/admin/dashboard';
+  if (session.role === 'manager') return '/manager/dashboard';
+  return '/portal/dashboard';
+}
+
+function RequireRole({ session, allowedRole, children }) {
+  if (!session) return <Navigate to="/login" replace />;
+  if (session.role !== allowedRole) return <Navigate to={getHomeRoute(session)} replace />;
+  return children;
+}
+
 export default function App() {
   const [session, setSession] = useState(() => getActiveSession());
-
-  const testAdminSession = session?.role === 'admin'
-    ? session
-    : {
-        id: 'usr-admin-test',
-        fullName: 'Arjun Mehta',
-        email: 'admin@qwertynova.io',
-        company: 'Qwerty Nova',
-        role: 'admin',
-        roleLabel: 'Admin Panel',
-      };
-
-  const testManagerSession =
-    session?.role === 'manager'
-      ? session
-      : {
-          id: 'usr-mgr-test',
-          fullName: 'Priya Nair',
-          email: 'manager@qwertynova.io',
-          company: 'Qwerty Nova',
-          role: 'manager',
-          roleLabel: 'Manager Panel',
-        };
-
-  const testClientSession =
-    session?.role === 'user'
-      ? session
-      : {
-          id: 'usr-client-test',
-          fullName: 'Rohan Kapoor',
-          email: 'client@acmecorp.com',
-          company: 'Acme Manufacturing Pvt. Ltd.',
-          role: 'user',
-          roleLabel: 'Client Portal',
-        };
 
   const handleSignOut = () => {
     clearSession();
     setSession(null);
-    window.location.href = '/login';
   };
 
-  const defaultRoute = session
-    ? session.role === 'admin'
-      ? '/admin/dashboard'
-      : session.role === 'manager'
-      ? '/manager/dashboard'
-      : '/portal/dashboard'
-    : '/login';
+  const homeRoute = getHomeRoute(session);
 
   return (
     <BillingProvider>
       <BrowserRouter>
         <Routes>
+          {/* Auth Routes */}
           <Route
             path="/login"
-            element={<LoginPage onAuthSuccess={(newSession) => setSession(newSession)} />}
+            element={
+              session ? (
+                <Navigate to={homeRoute} replace />
+              ) : (
+                <LoginPage onAuthSuccess={(newSession) => setSession(newSession)} />
+              )
+            }
           />
           <Route
             path="/signup"
-            element={<SignupPage onAuthSuccess={(newSession) => setSession(newSession)} />}
-          />
-          <Route
-            path="/session"
-            element={<SessionPreviewPage session={session} onSignOut={handleSignOut} />}
+            element={
+              session ? (
+                <Navigate to={homeRoute} replace />
+              ) : (
+                <SignupPage onAuthSuccess={(newSession) => setSession(newSession)} />
+              )
+            }
           />
 
-          {/* Admin Panel Routes (direct access enabled for testing) */}
+          {/* Admin Panel Routes */}
           <Route
             path="/admin"
-            element={<AdminLayout session={testAdminSession} onSignOut={handleSignOut} />}
+            element={
+              <RequireRole session={session} allowedRole="admin">
+                <AdminLayout session={session} onSignOut={handleSignOut} />
+              </RequireRole>
+            }
           >
             <Route index element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="dashboard" element={<AdminDashboard />} />
@@ -110,10 +93,14 @@ export default function App() {
             <Route path="settings" element={<SettingsPage />} />
           </Route>
 
-          {/* Manager Panel Routes (direct access enabled for testing) */}
+          {/* Manager Panel Routes */}
           <Route
             path="/manager"
-            element={<ManagerLayout session={testManagerSession} onSignOut={handleSignOut} />}
+            element={
+              <RequireRole session={session} allowedRole="manager">
+                <ManagerLayout session={session} onSignOut={handleSignOut} />
+              </RequireRole>
+            }
           >
             <Route index element={<Navigate to="/manager/dashboard" replace />} />
             <Route path="dashboard" element={<ManagerDashboard />} />
@@ -126,10 +113,14 @@ export default function App() {
             <Route path="reports" element={<ReportsPage />} />
           </Route>
 
-          {/* Client / User Portal Routes (direct access enabled for testing) */}
+          {/* Client / User Portal Routes */}
           <Route
             path="/portal"
-            element={<PortalLayout session={testClientSession} onSignOut={handleSignOut} />}
+            element={
+              <RequireRole session={session} allowedRole="user">
+                <PortalLayout session={session} onSignOut={handleSignOut} />
+              </RequireRole>
+            }
           >
             <Route index element={<Navigate to="/portal/dashboard" replace />} />
             <Route path="dashboard" element={<PortalDashboard />} />
@@ -138,9 +129,8 @@ export default function App() {
             <Route path="credit-notes" element={<PortalCreditNotesPage />} />
             <Route path="ledger" element={<PortalLedgerPage />} />
           </Route>
-          <Route path="/client" element={<Navigate to="/portal/dashboard" replace />} />
 
-          <Route path="*" element={<Navigate to={defaultRoute} replace />} />
+          <Route path="*" element={<Navigate to={homeRoute} replace />} />
         </Routes>
       </BrowserRouter>
     </BillingProvider>
