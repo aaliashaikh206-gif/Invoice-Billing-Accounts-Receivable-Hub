@@ -122,7 +122,7 @@ export default function PortalInvoicesPage() {
                           className="inline-flex items-center gap-1 rounded-lg bg-[#d98200] hover:bg-[#b45309] text-white px-2.5 py-1 text-xs font-semibold cursor-pointer"
                         >
                           <CreditCard className="h-3.5 w-3.5" />
-                          Pay
+                          Claim payment
                         </button>
                       )}
                     </div>

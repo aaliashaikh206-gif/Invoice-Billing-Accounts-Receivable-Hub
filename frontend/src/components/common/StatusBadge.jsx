@@ -1,6 +1,8 @@
 import React from 'react';
 
 const STATUS_MAP = {
+  Confirmed: "bg-emerald-50 text-emerald-600 border-emerald-200",
+  Rejected: "bg-red-50 text-red-600 border-red-200",
   Paid: 'bg-emerald-50 text-emerald-600 border-emerald-200',
   Completed: 'bg-emerald-50 text-emerald-600 border-emerald-200',
   Applied: 'bg-emerald-50 text-emerald-600 border-emerald-200',

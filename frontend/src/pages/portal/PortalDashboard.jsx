@@ -36,7 +36,7 @@ export default function PortalDashboard() {
             {activeClient?.company || 'Client Workspace'}
           </h1>
           <p className="text-sm text-white/90 mt-1">
-            Review your invoices, download PDF statements, and settle open balances online.
+            Review your invoices, download PDF statements, and submit external payment claims.
           </p>
         </div>
         <button
@@ -45,7 +45,7 @@ export default function PortalDashboard() {
           className="inline-flex items-center gap-2 rounded-xl bg-white text-[#9A5B00] hover:bg-amber-50 px-4 py-2.5 text-sm font-semibold shadow-sm transition cursor-pointer shrink-0 self-start sm:self-auto"
         >
           <CreditCard className="h-4 w-4" />
-          Pay Open Invoice
+          Submit Payment Claim
         </button>
       </div>
 

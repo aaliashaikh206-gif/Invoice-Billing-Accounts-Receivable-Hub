@@ -45,13 +45,12 @@ export default function ManagerDashboard() {
   );
 
   const monthlySeries = useMemo(() => {
-    const months = [
-      { key: '2026-08', label: 'Aug' },
-      { key: '2026-09', label: 'Sep' },
-      { key: '2026-10', label: 'Oct' },
-      { key: '2026-11', label: 'Nov' },
-      { key: '2026-12', label: 'Dec' },
-    ];
+    const months = Array.from({ length: 5 }, (_, i) => {
+      const d = new Date();
+      d.setDate(1);
+      d.setMonth(d.getMonth() - (4 - i));
+      return { key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleString('en', { month: 'short' }) };
+    });
     return months.map((m) => ({
       month: m.label,
       Invoiced: Math.round(
@@ -61,7 +60,7 @@ export default function ManagerDashboard() {
       ),
       Collected: Math.round(
         payments
-          .filter((p) => p.paymentDate?.startsWith(m.key))
+          .filter((p) => p.status === "Confirmed" && p.paymentDate?.startsWith(m.key))
           .reduce((s, p) => s + (Number(p.amount) || 0), 0)
       ),
     }));
@@ -160,7 +159,7 @@ export default function ManagerDashboard() {
         />
         <MetricCard
           title="Average DSO"
-          value={`${metrics.avgDSO} Days`}
+          value={metrics.avgDSO == null ? "N/A" : `${metrics.avgDSO} Days`}
           subtitle="Collection cycle speed"
           icon={CalendarClock}
           tone="stone"

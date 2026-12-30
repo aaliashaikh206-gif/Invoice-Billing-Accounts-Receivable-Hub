@@ -31,6 +31,7 @@ export default function PortalLedgerPage() {
     });
 
     payments
+      .filter(p => p.status === "Confirmed")
       .filter((p) => invIds.has(p.invoiceId))
       .forEach((p) => {
         rows.push({
@@ -49,7 +50,7 @@ export default function PortalLedgerPage() {
       .forEach((cn) => {
         rows.push({
           id: `led-${cn.id}`,
-          date: cn.date,
+          date: cn.appliedDate || cn.date,
           type: 'Credit Note',
           reference: `${cn.creditNoteNumber} (${invNumMap[cn.invoiceId]})`,
           status: cn.status,

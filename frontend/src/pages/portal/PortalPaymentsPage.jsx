@@ -31,7 +31,7 @@ export default function PortalPaymentsPage() {
     invoiceId: openInvoices[0]?.id || '',
     paymentType: 'full',
     amount: openInvoices[0]?.balance || 0,
-    method: 'Bank Transfer',
+    method: 'Bank Transfer', reference: '',
   });
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export default function PortalPaymentsPage() {
         invoiceId: target.id,
         paymentType: 'full',
         amount: target.balance,
-        method: 'Bank Transfer',
+        method: 'Bank Transfer', reference: '',
       });
       setShowModal(true);
       setSearchParams({});
@@ -67,15 +67,16 @@ export default function PortalPaymentsPage() {
       .sort((a, b) => new Date(b.paymentDate) - new Date(a.paymentDate));
   }, [payments, clientInvoices]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!selectedInvoice || Number(form.amount) <= 0) return;
-    recordPayment({
+    if (!selectedInvoice || Number(form.amount) <= 0 || !form.reference?.trim()) return;
+    if (!await recordPayment({
       invoiceId: selectedInvoice.id,
-      amount: Math.min(Number(form.amount), selectedInvoice.balance),
+      amount: Number(form.amount),
       paymentDate: new Date().toISOString().slice(0, 10),
       method: form.method,
-    });
+      reference: form.reference,
+    })) return;
     setShowModal(false);
   };
 
@@ -83,9 +84,9 @@ export default function PortalPaymentsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#1e293b]">Pay &amp; Payment History</h1>
+          <h1 className="text-2xl font-bold text-[#1e293b]">Payment Claims &amp; History</h1>
           <p className="text-sm text-[#64748b] mt-0.5">
-            Settle open invoices and review your payment receipts.
+            Submit an external payment reference. Balances change only after staff verifies receipt.
           </p>
         </div>
         <button
@@ -96,7 +97,7 @@ export default function PortalPaymentsPage() {
                 invoiceId: openInvoices[0].id,
                 paymentType: 'full',
                 amount: openInvoices[0].balance,
-                method: 'Bank Transfer',
+                method: 'Bank Transfer', reference: '',
               });
             }
             setShowModal(true);
@@ -104,7 +105,7 @@ export default function PortalPaymentsPage() {
           className="inline-flex items-center gap-2 rounded-xl bg-[#d98200] hover:bg-[#b45309] text-white px-4 py-2.5 text-sm font-semibold shadow-sm transition cursor-pointer"
         >
           <CreditCard className="h-4 w-4" />
-          Pay Open Invoice
+          Submit Payment Claim
         </button>
       </div>
 
@@ -114,13 +115,13 @@ export default function PortalPaymentsPage() {
           <table className="w-full text-left text-xs sm:text-sm">
             <thead className="bg-[#FAF7F2] border-b border-[#E6E0D4] text-[#64748b] text-xs">
               <tr>
-                <th className="px-5 py-3.5 font-semibold">Receipt Ref</th>
+                <th className="px-5 py-3.5 font-semibold">Payment Ref</th>
                 <th className="px-5 py-3.5 font-semibold">Invoice #</th>
                 <th className="px-5 py-3.5 font-semibold">Payment Date</th>
                 <th className="px-5 py-3.5 font-semibold">Method</th>
-                <th className="px-5 py-3.5 font-semibold text-right">Amount Paid</th>
+                <th className="px-5 py-3.5 font-semibold text-right">Amount</th>
                 <th className="px-5 py-3.5 font-semibold text-right">Remaining</th>
-                <th className="px-5 py-3.5 font-semibold">Invoice Status</th>
+                <th className="px-5 py-3.5 font-semibold">Payment Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E6E0D4]/60">
@@ -137,7 +138,7 @@ export default function PortalPaymentsPage() {
                     {formatCurrency(p.remainingBalance)}
                   </td>
                   <td className="px-5 py-3.5">
-                    <StatusBadge status={p.invoiceStatus} />
+                    <StatusBadge status={p.status} />
                   </td>
                 </tr>
               ))}
@@ -158,7 +159,7 @@ export default function PortalPaymentsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
           <div className="bg-white rounded-2xl border border-[#E6E0D4] shadow-xl w-full max-w-md overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#E6E0D4]">
-              <h2 className="text-base font-bold text-[#1e293b]">Pay Open Invoice</h2>
+              <h2 className="text-base font-bold text-[#1e293b]">Submit Payment Claim</h2>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
@@ -266,11 +267,17 @@ export default function PortalPaymentsPage() {
                   </div>
                 </div>
 
+                <div>
+                  <label className="block text-xs mb-1 font-medium">External transaction reference</label>
+                  <input required value={form.reference || ''} onChange={e => setForm(p => ({...p, reference: e.target.value}))}
+                    className="w-full rounded-lg border border-[#E6E0D4] px-3 py-2 text-xs" placeholder="Bank or receipt reference" />
+                  <p className="text-xs text-[#64748b] mt-1">No funds are transferred here.</p>
+                </div>
                 <button
                   type="submit"
                   className="w-full rounded-xl bg-[#d98200] hover:bg-[#b45309] py-2.5 text-sm font-semibold text-white cursor-pointer"
                 >
-                  Submit Payment ({formatCurrency(form.amount)})
+                  Submit Claim ({formatCurrency(form.amount)})
                 </button>
               </form>
             )}

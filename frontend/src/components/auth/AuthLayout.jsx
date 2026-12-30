@@ -50,7 +50,7 @@ export default function AuthLayout({ children, heading, subheading }) {
               Control every invoice, payment, and aging balance in one place.
             </h1>
             <p className="text-sm text-white/90 leading-relaxed">
-              Built for finance teams and B2B clients to issue GST-ready invoices, reconcile partial
+              Built for finance teams and B2B clients to issue invoices with configurable tax, reconcile partial
               payments, and shorten Days Sales Outstanding.
             </p>
           </div>
@@ -59,7 +59,7 @@ export default function AuthLayout({ children, heading, subheading }) {
           <div className="rounded-2xl bg-white text-slate-800 border border-[#E6E0D4] p-5 shadow-[0_10px_25px_-5px_rgba(120,53,15,0.18),0_4px_10px_-4px_rgba(120,53,15,0.10)] space-y-4">
             <div className="flex items-center justify-between border-b border-[#E6E0D4] pb-3.5">
               <div>
-                <p className="text-xs text-[#64748b] font-medium">Collections (MTD)</p>
+                <p className="text-xs text-[#64748b] font-medium">Illustrative collections (MTD)</p>
                 <p className="text-2xl font-bold text-[#1e293b] tracking-tight mt-0.5 tabular-nums">
                   $148,250.00
                 </p>

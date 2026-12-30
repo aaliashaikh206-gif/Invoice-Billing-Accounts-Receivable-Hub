@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
@@ -21,7 +21,7 @@ import ClientsLedgerPage from './pages/admin/ClientsLedgerPage';
 import ReportsPage from './pages/admin/ReportsPage';
 import SettingsPage from './pages/admin/SettingsPage';
 import { BillingProvider } from './context/BillingContext';
-import { clearSession, getActiveSession } from './utils/authStorage';
+import { clearSession } from './utils/authStorage';
 
 function getHomeRoute(session) {
   if (!session) return '/login';
@@ -37,18 +37,21 @@ function RequireRole({ session, allowedRole, children }) {
 }
 
 export default function App() {
-  const [session, setSession] = useState(() => getActiveSession());
+  const [session, setSession] = useState(null);
+  useEffect(() => {
+    const expired = () => setSession(null);
+    window.addEventListener("billing-session-expired", expired);
+    return () => window.removeEventListener("billing-session-expired", expired);
+  }, []);
 
-  const handleSignOut = () => {
-    clearSession();
-    setSession(null);
+  const handleSignOut = async () => {
+    try { await clearSession(); } catch { window.alert("Could not contact the server to revoke the session. Signed out locally."); }
+    finally { setSession(null); }
   };
 
   const homeRoute = getHomeRoute(session);
 
-  return (
-    <BillingProvider>
-      <BrowserRouter>
+  const routes = (
         <Routes>
           {/* Auth Routes */}
           <Route
@@ -132,7 +135,6 @@ export default function App() {
 
           <Route path="*" element={<Navigate to={homeRoute} replace />} />
         </Routes>
-      </BrowserRouter>
-    </BillingProvider>
   );
+  return <BrowserRouter>{session ? <BillingProvider key={session.id} session={session}>{routes}</BillingProvider> : routes}</BrowserRouter>;
 }
