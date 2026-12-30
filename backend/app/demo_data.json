@@ -1,0 +1,301 @@
+{
+  "clients": [
+    {
+      "id": "cli-1",
+      "name": "Rohan Kapoor",
+      "company": "Acme Manufacturing Pvt. Ltd.",
+      "email": "client@acmecorp.com",
+      "phone": "+1 (512) 555-0142",
+      "billingAddress": "720 Industrial Blvd, Dallas, TX 75201"
+    },
+    {
+      "id": "cli-2",
+      "name": "Elena Vance",
+      "company": "Northstar Logistics Inc.",
+      "email": "ap@northstarlogistics.com",
+      "phone": "+1 (312) 555-0188",
+      "billingAddress": "210 Harbor Freight Rd, Chicago, IL 60601"
+    },
+    {
+      "id": "cli-3",
+      "name": "Marcus Sterling",
+      "company": "Apex Industrial Corp",
+      "email": "finance@apexindustrial.com",
+      "phone": "+1 (415) 555-0163",
+      "billingAddress": "880 Market St, Floor 9, San Francisco, CA 94102"
+    },
+    {
+      "id": "cli-4",
+      "name": "Sophia Chen",
+      "company": "Meridian Retail Group",
+      "email": "accounts@meridianretail.com",
+      "phone": "+1 (212) 555-0177",
+      "billingAddress": "350 Fifth Ave, Suite 2200, New York, NY 10118"
+    },
+    {
+      "id": "cli-5",
+      "name": "Vikram Desai",
+      "company": "Horizon Cloud Systems",
+      "email": "billing@horizoncloud.io",
+      "phone": "+1 (206) 555-0129",
+      "billingAddress": "1200 Westlake Ave N, Seattle, WA 98109"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "inv-1",
+      "invoiceNumber": "INV-2026-0401",
+      "clientId": "cli-2",
+      "issueDate": "2026-08-10",
+      "dueDate": "2026-08-25",
+      "items": [
+        {
+          "name": "Enterprise Fleet Billing License",
+          "quantity": 1,
+          "unitPrice": 12000
+        },
+        {
+          "name": "API Integration & Onboarding",
+          "quantity": 1,
+          "unitPrice": 4500
+        }
+      ],
+      "discountType": "percent",
+      "discountValue": 5,
+      "taxRate": 18,
+      "status": "Sent",
+      "notes": "Net 15 days. Please reference invoice number on wire transfer."
+    },
+    {
+      "id": "inv-2",
+      "invoiceNumber": "INV-2026-0405",
+      "clientId": "cli-1",
+      "issueDate": "2026-09-12",
+      "dueDate": "2026-09-27",
+      "items": [
+        {
+          "name": "ERP Connector Annual Subscription",
+          "quantity": 2,
+          "unitPrice": 5400
+        },
+        {
+          "name": "Dedicated Support Retainer",
+          "quantity": 3,
+          "unitPrice": 1200
+        }
+      ],
+      "discountType": "flat",
+      "discountValue": 400,
+      "taxRate": 18,
+      "status": "Sent",
+      "notes": "Standard B2B terms apply."
+    },
+    {
+      "id": "inv-3",
+      "invoiceNumber": "INV-2026-0409",
+      "clientId": "cli-4",
+      "issueDate": "2026-10-05",
+      "dueDate": "2026-10-20",
+      "items": [
+        {
+          "name": "Multi-Store POS Reconciliation Suite",
+          "quantity": 1,
+          "unitPrice": 11500
+        },
+        {
+          "name": "Custom GST Reporting Module",
+          "quantity": 1,
+          "unitPrice": 2500
+        }
+      ],
+      "discountType": "percent",
+      "discountValue": 0,
+      "taxRate": 18,
+      "status": "Sent",
+      "notes": "Partial payment agreed in two tranches."
+    },
+    {
+      "id": "inv-4",
+      "invoiceNumber": "INV-2026-0412",
+      "clientId": "cli-5",
+      "issueDate": "2026-11-04",
+      "dueDate": "2026-11-19",
+      "items": [
+        {
+          "name": "Cloud Infrastructure Audit & Setup",
+          "quantity": 1,
+          "unitPrice": 18000
+        },
+        {
+          "name": "Security Compliance Package",
+          "quantity": 1,
+          "unitPrice": 3000
+        }
+      ],
+      "discountType": "percent",
+      "discountValue": 0,
+      "taxRate": 18,
+      "status": "Sent",
+      "notes": "Thank you for your business."
+    },
+    {
+      "id": "inv-5",
+      "invoiceNumber": "INV-2026-0415",
+      "clientId": "cli-3",
+      "issueDate": "2026-11-28",
+      "dueDate": "2026-12-13",
+      "items": [
+        {
+          "name": "Automated AR Workflow Engine",
+          "quantity": 1,
+          "unitPrice": 9800
+        },
+        {
+          "name": "Training & Workshop (Hours)",
+          "quantity": 10,
+          "unitPrice": 180
+        }
+      ],
+      "discountType": "percent",
+      "discountValue": 5,
+      "taxRate": 18,
+      "status": "Sent",
+      "notes": "Payment due within 15 days of issue."
+    },
+    {
+      "id": "inv-6",
+      "invoiceNumber": "INV-2026-0418",
+      "clientId": "cli-1",
+      "issueDate": "2026-12-18",
+      "dueDate": "2027-01-05",
+      "items": [
+        {
+          "name": "Q1 Platform Hosting & Maintenance",
+          "quantity": 1,
+          "unitPrice": 8500
+        },
+        {
+          "name": "Additional Seat Licenses",
+          "quantity": 15,
+          "unitPrice": 120
+        }
+      ],
+      "discountType": "flat",
+      "discountValue": 300,
+      "taxRate": 18,
+      "status": "Sent",
+      "notes": "Upcoming invoice due early January."
+    },
+    {
+      "id": "inv-7",
+      "invoiceNumber": "INV-2026-0420",
+      "clientId": "cli-3",
+      "issueDate": "2026-12-26",
+      "dueDate": "2027-01-10",
+      "items": [
+        {
+          "name": "Custom Ledger Export Integration",
+          "quantity": 1,
+          "unitPrice": 4200
+        }
+      ],
+      "discountType": "percent",
+      "discountValue": 0,
+      "taxRate": 18,
+      "status": "Draft",
+      "notes": "Pending final scope sign-off."
+    }
+  ],
+  "payments": [
+    {
+      "id": "pay-1",
+      "invoiceId": "inv-1",
+      "amount": 18496.5,
+      "paymentDate": "2026-08-22",
+      "method": "Bank Transfer",
+      "reference": "WIRE-884120",
+      "notes": "Full settlement received on time."
+    },
+    {
+      "id": "pay-2",
+      "invoiceId": "inv-2",
+      "amount": 8000,
+      "paymentDate": "2026-10-02",
+      "method": "ACH",
+      "reference": "ACH-559201",
+      "notes": "First installment."
+    },
+    {
+      "id": "pay-3",
+      "invoiceId": "inv-3",
+      "amount": 7500,
+      "paymentDate": "2026-10-25",
+      "method": "Credit Card",
+      "reference": "TXN-992184",
+      "notes": "First tranche payment."
+    },
+    {
+      "id": "pay-4",
+      "invoiceId": "inv-4",
+      "amount": 24780,
+      "paymentDate": "2026-11-16",
+      "method": "Bank Transfer",
+      "reference": "WIRE-904112",
+      "notes": "Paid in full."
+    }
+  ],
+  "creditNotes": [
+    {
+      "id": "cn-1",
+      "creditNoteNumber": "CN-2026-011",
+      "invoiceId": "inv-2",
+      "date": "2026-10-05",
+      "amount": 1200,
+      "reason": "Service downtime SLA credit adjustment",
+      "status": "Applied"
+    },
+    {
+      "id": "cn-2",
+      "creditNoteNumber": "CN-2026-012",
+      "invoiceId": "inv-3",
+      "date": "2026-11-02",
+      "amount": 850,
+      "reason": "Volume tier rebate adjustment",
+      "status": "Issued"
+    }
+  ],
+  "reminders": [
+    {
+      "id": "rem-1",
+      "invoiceId": "inv-2",
+      "reminderDate": "2026-12-20",
+      "status": "Sent",
+      "channel": "Email",
+      "note": "Second follow-up on remaining balance."
+    },
+    {
+      "id": "rem-2",
+      "invoiceId": "inv-5",
+      "reminderDate": "2026-12-27",
+      "status": "Pending",
+      "channel": "Email",
+      "note": "Overdue 15-day notice."
+    },
+    {
+      "id": "rem-3",
+      "invoiceId": "inv-6",
+      "reminderDate": "2027-01-02",
+      "status": "Pending",
+      "channel": "Email",
+      "note": "Courtesy reminder 3 days before due date."
+    },
+    {
+      "id": "rem-4",
+      "invoiceId": "inv-1",
+      "reminderDate": "2026-08-20",
+      "status": "Completed",
+      "channel": "Email",
+      "note": "Invoice settled."
+    }
+  ]
+}
