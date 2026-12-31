@@ -98,11 +98,11 @@ export default function InvoicesPage({ allowDelete = true }) {
     }));
   };
 
-  const handleCreateSubmit = (status) => {
+  const handleCreateSubmit = async (status) => {
     const validItems = form.items.filter((it) => it.name.trim() && Number(it.quantity) > 0);
     if (!form.clientId || validItems.length === 0) return;
 
-    addInvoice({
+    if (!await addInvoice({
       clientId: form.clientId,
       issueDate: form.issueDate,
       dueDate: form.dueDate,
@@ -116,7 +116,7 @@ export default function InvoicesPage({ allowDelete = true }) {
       taxRate: Number(form.taxRate) || 0,
       status,
       notes: form.notes,
-    });
+    })) return;
 
     setShowCreate(false);
     setForm({
@@ -266,10 +266,10 @@ export default function InvoicesPage({ allowDelete = true }) {
                       >
                         <Download className="h-4 w-4" />
                       </button>
-                      {allowDelete && (
+                      {allowDelete && inv.computedStatus === "Draft" && (
                         <button
                           type="button"
-                          onClick={() => deleteInvoice(inv.id)}
+                          onClick={() => { if (window.confirm("Delete this draft invoice?")) deleteInvoice(inv.id); }}
                           title="Delete Invoice"
                           className="p-1.5 rounded-lg text-[#64748b] hover:text-red-600 hover:bg-red-50 cursor-pointer"
                         >
@@ -496,7 +496,7 @@ export default function InvoicesPage({ allowDelete = true }) {
                 onClick={() => handleCreateSubmit('Sent')}
                 className="rounded-xl bg-[#d98200] hover:bg-[#b45309] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
               >
-                Generate &amp; Send
+                Create &amp; Issue
               </button>
             </div>
           </div>

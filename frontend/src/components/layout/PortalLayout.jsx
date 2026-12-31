@@ -19,7 +19,7 @@ import { formatCurrency } from '../../utils/formatters';
 const PORTAL_NAV_ITEMS = [
   { to: '/portal/dashboard', label: 'Client Overview', icon: LayoutDashboard },
   { to: '/portal/invoices', label: 'My Invoices', icon: FileText },
-  { to: '/portal/payments', label: 'Pay & Payment History', icon: CreditCard },
+  { to: '/portal/payments', label: 'Payment Claims & History', icon: CreditCard },
   { to: '/portal/credit-notes', label: 'My Credit Notes', icon: FileMinus2 },
   { to: '/portal/ledger', label: 'Account Ledger', icon: BookOpen },
 ];
@@ -32,10 +32,7 @@ export default function PortalLayout({ session, onSignOut }) {
   const [showNotif, setShowNotif] = useState(false);
 
   const activeClient = useMemo(() => {
-    const byEmail = clients.find(
-      (c) => c.email.toLowerCase() === (session?.email || '').toLowerCase()
-    );
-    return byEmail || clients[0];
+    return clients.find(c => c.id === session?.clientId);
   }, [clients, session]);
 
   const clientInvoices = useMemo(

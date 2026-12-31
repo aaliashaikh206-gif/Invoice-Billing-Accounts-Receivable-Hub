@@ -40,19 +40,18 @@ export default function AdminDashboard() {
   const { invoices, payments, metrics } = useBilling();
 
   const monthlySeries = useMemo(() => {
-    const months = [
-      { key: '2026-08', label: 'Aug' },
-      { key: '2026-09', label: 'Sep' },
-      { key: '2026-10', label: 'Oct' },
-      { key: '2026-11', label: 'Nov' },
-      { key: '2026-12', label: 'Dec' },
-    ];
+    const months = Array.from({ length: 5 }, (_, i) => {
+      const d = new Date();
+      d.setDate(1);
+      d.setMonth(d.getMonth() - (4 - i));
+      return { key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleString('en', { month: 'short' }) };
+    });
     return months.map((m) => {
       const invoiced = invoices
         .filter((i) => i.issueDate?.startsWith(m.key) && i.computedStatus !== 'Draft')
         .reduce((s, i) => s + i.total, 0);
       const collected = payments
-        .filter((p) => p.paymentDate?.startsWith(m.key))
+        .filter((p) => p.status === "Confirmed" && p.paymentDate?.startsWith(m.key))
         .reduce((s, p) => s + (Number(p.amount) || 0), 0);
       return {
         month: m.label,
@@ -76,7 +75,7 @@ export default function AdminDashboard() {
 
   const recentTransactions = useMemo(() => {
     const invMap = Object.fromEntries(invoices.map((i) => [i.id, i]));
-    return [...payments]
+    return payments.filter(p => p.status === "Confirmed")
       .sort((a, b) => new Date(b.paymentDate) - new Date(a.paymentDate))
       .slice(0, 5)
       .map((p) => ({
@@ -131,9 +130,9 @@ export default function AdminDashboard() {
       {/* 6 KPI Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         <MetricCard
-          title="Total Revenue"
+          title="Net Invoiced (incl. tax)"
           value={formatCurrency(metrics.totalRevenue)}
-          subtitle="Active billed revenue"
+          subtitle="Gross invoices less applied credits"
           icon={DollarSign}
           tone="amber"
         />
@@ -167,7 +166,7 @@ export default function AdminDashboard() {
         />
         <MetricCard
           title="Average DSO"
-          value={`${metrics.avgDSO} Days`}
+          value={metrics.avgDSO == null ? "N/A" : `${metrics.avgDSO} Days`}
           subtitle="Days Sales Outstanding"
           icon={CalendarClock}
           tone="stone"
@@ -180,7 +179,7 @@ export default function AdminDashboard() {
         <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E6E0D4] p-5 sm:p-6 shadow-[0_1px_3px_0_rgba(120,53,15,0.06)]">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-base font-bold text-[#1e293b]">Monthly Revenue &amp; Collections</h2>
+              <h2 className="text-base font-bold text-[#1e293b]">Monthly Invoices &amp; Collections</h2>
               <p className="text-xs text-[#64748b]">Invoiced vs. collected amounts over recent months</p>
             </div>
             <div className="flex items-center gap-4 text-xs">

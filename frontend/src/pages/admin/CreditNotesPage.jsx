@@ -30,10 +30,10 @@ export default function CreditNotesPage() {
     }));
   }, [creditNotes, invoices]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.invoiceId || Number(form.amount) <= 0 || !form.reason.trim()) return;
-    addCreditNote(form);
+    if (!await addCreditNote(form)) return;
     setShowModal(false);
   };
 

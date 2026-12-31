@@ -7,7 +7,7 @@ import StatusBadge from '../../components/common/StatusBadge';
 const METHODS = ['All', 'Bank Transfer', 'ACH', 'Credit Card', 'UPI', 'Cheque'];
 
 export default function PaymentsPage() {
-  const { invoices, payments, recordPayment } = useBilling();
+  const { invoices, payments, recordPayment, reviewPayment } = useBilling();
   const [search, setSearch] = useState('');
   const [methodFilter, setMethodFilter] = useState('All');
   const [showModal, setShowModal] = useState(false);
@@ -49,16 +49,16 @@ export default function PaymentsPage() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.invoiceId || Number(form.amount) <= 0) return;
-    recordPayment({
+    if (!form.invoiceId || Number(form.amount) <= 0 || !form.reference.trim()) { window.alert("Enter an invoice, positive amount and payment reference."); return; }
+    if (!await recordPayment({
       invoiceId: form.invoiceId,
-      amount: Math.min(Number(form.amount), selectedInvoice?.balance || Number(form.amount)),
+      amount: Number(form.amount),
       paymentDate: form.paymentDate,
       method: form.method,
       reference: form.reference,
-    });
+    })) return;
     setShowModal(false);
   };
 
@@ -152,9 +152,9 @@ export default function PaymentsPage() {
                 <th className="px-5 py-3.5 font-semibold">Client</th>
                 <th className="px-5 py-3.5 font-semibold">Payment Date</th>
                 <th className="px-5 py-3.5 font-semibold">Method</th>
-                <th className="px-5 py-3.5 font-semibold text-right">Amount Paid</th>
+                <th className="px-5 py-3.5 font-semibold text-right">Amount</th>
                 <th className="px-5 py-3.5 font-semibold text-right">Remaining Balance</th>
-                <th className="px-5 py-3.5 font-semibold">Invoice Status</th>
+                <th className="px-5 py-3.5 font-semibold">Payment status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E6E0D4]/60">
@@ -166,13 +166,17 @@ export default function PaymentsPage() {
                   <td className="px-5 py-3.5 text-[#64748b]">{formatDate(p.paymentDate)}</td>
                   <td className="px-5 py-3.5 text-[#64748b]">{p.method}</td>
                   <td className="px-5 py-3.5 text-right font-semibold text-emerald-600 tabular-nums">
-                    +{formatCurrency(p.amount)}
+                    {formatCurrency(p.amount)}
                   </td>
                   <td className="px-5 py-3.5 text-right font-medium text-[#1e293b] tabular-nums">
                     {formatCurrency(p.remainingBalance)}
                   </td>
                   <td className="px-5 py-3.5">
-                    <StatusBadge status={p.invoiceStatus} />
+                    <StatusBadge status={p.status} />
+                    {p.status === 'Pending' && <div className="mt-2 flex gap-2">
+                      <button className="text-emerald-700 underline" onClick={() => { if (window.confirm('Confirm funds have been received externally?')) reviewPayment(p.id, 'confirm'); }}>Confirm</button>
+                      <button className="text-red-700 underline" onClick={() => reviewPayment(p.id, 'reject')}>Reject</button>
+                    </div>}
                   </td>
                 </tr>
               ))}
@@ -313,7 +317,8 @@ export default function PaymentsPage() {
                     </label>
                     <input
                       type="text"
-                      placeholder="Optional"
+                      required
+                      placeholder="Bank transaction reference"
                       value={form.reference}
                       onChange={(e) => setForm((p) => ({ ...p, reference: e.target.value }))}
                       className="w-full rounded-lg border border-[#E6E0D4] px-3 py-2 text-xs text-[#1e293b]"

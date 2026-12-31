@@ -2,35 +2,23 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import AuthLayout from '../components/auth/AuthLayout';
-import { authenticateUser, DEMO_ACCOUNTS } from '../utils/authStorage';
+import { authenticateUser } from '../utils/authStorage';
 
 export default function LoginPage({ onAuthSuccess }) {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [forgotNotice, setForgotNotice] = useState('');
 
-  const handleQuickFill = (account) => {
-    setEmail(account.email);
-    setPassword(account.password);
-    setError('');
-    setForgotNotice('');
-  };
-
   const handleForgotPassword = () => {
     setError('');
-    if (!email.trim()) {
-      setForgotNotice('Enter your work email above, then click Forgot password to receive a reset link.');
-      return;
-    }
-    setForgotNotice(`Password reset instructions have been queued for ${email.trim()}.`);
+    setForgotNotice('Contact your workspace administrator to reset your password.');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setForgotNotice('');
@@ -41,8 +29,8 @@ export default function LoginPage({ onAuthSuccess }) {
     }
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      const result = authenticateUser(email, password);
+    {
+      const result = await authenticateUser(email, password);
       setIsSubmitting(false);
 
       if (!result.ok) {
@@ -58,7 +46,7 @@ export default function LoginPage({ onAuthSuccess }) {
           ? '/manager/dashboard'
           : '/portal/dashboard'
       );
-    }, 250);
+    }
   };
 
   return (
@@ -66,35 +54,6 @@ export default function LoginPage({ onAuthSuccess }) {
       heading="Sign in to your workspace"
       subheading="Access your billing, receivables, and client ledger."
     >
-      {/* Demo Role Quick-Fill */}
-      <div className="mb-6 rounded-xl bg-[#FAF7F2] border border-[#E6E0D4] p-3.5">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
-            Quick Demo Credentials
-          </span>
-          <span className="text-[11px] text-[#64748b]">1-click fill</span>
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          {DEMO_ACCOUNTS.map((acc) => {
-            const isSelected = email === acc.email;
-            return (
-              <button
-                key={acc.id}
-                type="button"
-                onClick={() => handleQuickFill(acc)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
-                  isSelected
-                    ? 'bg-gradient-to-r from-[#F5B700] via-[#E39600] to-[#C87600] text-white border-transparent shadow-sm'
-                    : 'bg-white text-[#1e293b] border-[#E6E0D4] hover:bg-amber-50'
-                }`}
-              >
-                {acc.role === 'admin' ? 'Admin' : acc.role === 'manager' ? 'Manager' : 'Client'}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {error && (
         <div
           role="alert"
@@ -171,19 +130,6 @@ export default function LoginPage({ onAuthSuccess }) {
           </div>
         </div>
 
-        {/* Remember device */}
-        <div className="flex items-center justify-between pt-0.5">
-          <label className="inline-flex items-center gap-2 text-xs text-[#64748b] cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-              className="h-4 w-4 rounded border-[#E6E0D4] accent-[#d98200]"
-            />
-            Keep me signed in on this device
-          </label>
-        </div>
-
         {/* Submit */}
         <button
           type="submit"
@@ -199,7 +145,7 @@ export default function LoginPage({ onAuthSuccess }) {
       <p className="mt-6 text-center text-xs text-[#64748b]">
         Don&apos;t have a workspace account?{' '}
         <Link to="/signup" className="font-semibold text-[#9A5B00] hover:text-[#b45309]">
-          Create an account
+          Request access
         </Link>
       </p>
     </AuthLayout>

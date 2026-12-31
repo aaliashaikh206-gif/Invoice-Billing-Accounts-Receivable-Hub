@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Copy, Check, X, Send, CheckCircle2 } from 'lucide-react';
+import { Plus, Copy, Check, X, Send, CheckCircle2, Sparkles, Loader2, RotateCcw } from 'lucide-react';
 import { useBilling } from '../../context/BillingContext';
+import { api } from '../../utils/authStorage';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import StatusBadge from '../../components/common/StatusBadge';
 
@@ -10,6 +11,9 @@ export default function RemindersPage() {
   const [selectedReminderId, setSelectedReminderId] = useState(reminders[0]?.id || null);
   const [copied, setCopied] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [aiDrafts, setAiDrafts] = useState({});
+  const [drafting, setDrafting] = useState(false);
+  const [draftError, setDraftError] = useState('');
 
   const openInvoices = useMemo(
     () => invoices.filter((i) => i.computedStatus !== 'Draft' && i.balance > 0),
@@ -54,17 +58,68 @@ export default function RemindersPage() {
     ? `Dear ${activePreview.clientContact},\n\nThis is a reminder from ${settings.companyName} regarding invoice ${activePreview.invoiceNumber} (Due: ${formatDate(activePreview.dueDate)}) with an outstanding balance of ${formatCurrency(activePreview.balance)}.\n\nPlease let us know once the payment is scheduled or share the remittance reference.\n\nBest regards,\nAccounts Receivable Team\n${settings.companyName}`
     : '';
 
+  const activeDraft = activePreview ? aiDrafts[activePreview.id] : null;
+  const copyText = activeDraft
+    ? `Subject: ${activeDraft.subject}\n\n${activeDraft.message}`
+    : previewText;
+
   const handleCopy = () => {
-    if (!previewText) return;
-    navigator.clipboard?.writeText(previewText);
+    if (!copyText) return;
+    navigator.clipboard?.writeText(copyText);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
 
-  const handleSubmit = (e) => {
+  const handleDraftWithAi = async () => {
+    if (!activePreview || drafting) return;
+    const targetId = activePreview.id;
+    setDrafting(true);
+    setDraftError('');
+    try {
+      const draft = await api('/ai/reminder-draft', {
+        method: 'POST',
+        body: { invoiceId: activePreview.invoiceId },
+      });
+      setAiDrafts((prev) => ({
+        ...prev,
+        [targetId]: { subject: draft.subject, message: draft.message },
+      }));
+    } catch (err) {
+      setDraftError(
+        aiDrafts[targetId]
+          ? `${err.message}. Keeping the previous draft.`
+          : `${err.message}. Showing the standard template as a fallback.`
+      );
+    } finally {
+      setDrafting(false);
+    }
+  };
+
+  const updateActiveDraft = (field, value) => {
+    if (!activePreview) return;
+    const targetId = activePreview.id;
+    setAiDrafts((prev) => ({
+      ...prev,
+      [targetId]: { ...prev[targetId], [field]: value },
+    }));
+  };
+
+  const clearActiveDraft = () => {
+    if (!activePreview) return;
+    const targetId = activePreview.id;
+    setAiDrafts((prev) => {
+      const next = { ...prev };
+      delete next[targetId];
+      return next;
+    });
+    setDraftError('');
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.invoiceId) return;
-    const created = addReminder(form);
+    const created = await addReminder(form);
+    if (!created) return;
     setSelectedReminderId(created.id);
     setShowModal(false);
   };
@@ -124,7 +179,10 @@ export default function RemindersPage() {
                 {filtered.map((r) => (
                   <tr
                     key={r.id}
-                    onClick={() => setSelectedReminderId(r.id)}
+                    onClick={() => {
+                      setSelectedReminderId(r.id);
+                      setDraftError('');
+                    }}
                     className={`cursor-pointer transition-colors ${
                       activePreview?.id === r.id ? 'bg-amber-50/80' : 'hover:bg-amber-50/40'
                     }`}
@@ -144,7 +202,7 @@ export default function RemindersPage() {
                             className="inline-flex items-center gap-1 rounded-lg bg-[#FAF7F2] border border-[#E6E0D4] hover:bg-amber-50 px-2 py-1 text-[11px] font-semibold text-[#9A5B00] cursor-pointer"
                           >
                             <Send className="h-3 w-3" />
-                            Send
+                            Mark externally sent
                           </button>
                         )}
                         {r.status !== 'Completed' && (
@@ -168,25 +226,87 @@ export default function RemindersPage() {
 
         {/* Message Preview */}
         <div className="bg-white rounded-2xl border border-[#E6E0D4] p-5 shadow-[0_1px_3px_0_rgba(120,53,15,0.06)] flex flex-col">
-          <div className="flex items-center justify-between border-b border-[#E6E0D4] pb-3 mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E0D4] pb-3 mb-3">
             <div>
               <h2 className="text-sm font-bold text-[#1e293b]">Reminder Message Preview</h2>
               <p className="text-[11px] text-[#64748b]">
                 {activePreview ? `${activePreview.invoiceNumber} • ${activePreview.category}` : 'Select a log'}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF7F2] border border-[#E6E0D4] hover:bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-[#1e293b] cursor-pointer"
-            >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? 'Copied' : 'Copy'}
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleDraftWithAi}
+                disabled={!activePreview || drafting}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#d98200] hover:bg-[#b45309] disabled:opacity-60 disabled:cursor-not-allowed px-2.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
+              >
+                {drafting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                {drafting ? 'Drafting...' : 'Draft with AI'}
+              </button>
+              <button
+                type="button"
+                onClick={handleCopy}
+                disabled={!copyText}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF7F2] border border-[#E6E0D4] hover:bg-amber-50 disabled:opacity-60 px-2.5 py-1.5 text-xs font-semibold text-[#1e293b] cursor-pointer"
+              >
+                {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+            </div>
           </div>
-          <pre className="flex-1 whitespace-pre-wrap font-sans text-xs text-[#1e293b] bg-[#FAF7F2] border border-[#E6E0D4] rounded-xl p-4 leading-relaxed">
-            {previewText || 'Select a reminder row to preview the message.'}
-          </pre>
+
+          {draftError && (
+            <div
+              role="alert"
+              className="mb-3 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-[11px] text-red-700"
+            >
+              {draftError}
+            </div>
+          )}
+
+          {activeDraft ? (
+            <div className="flex-1 flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2 text-[11px] text-[#9A5B00]">
+                <span>AI draft — review and edit before sending externally.</span>
+                <button
+                  type="button"
+                  onClick={clearActiveDraft}
+                  className="inline-flex items-center gap-1 underline hover:text-[#b45309] cursor-pointer"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Use template
+                </button>
+              </div>
+              <div>
+                <label htmlFor="ai-draft-subject" className="block text-[11px] font-semibold text-[#64748b] mb-1">
+                  Subject
+                </label>
+                <input
+                  id="ai-draft-subject"
+                  type="text"
+                  value={activeDraft.subject}
+                  onChange={(e) => updateActiveDraft('subject', e.target.value)}
+                  className="w-full rounded-lg border border-[#E6E0D4] bg-[#FAF7F2] px-3 py-2 text-xs text-[#1e293b] focus:outline-none focus:border-[#d98200]"
+                />
+              </div>
+              <div className="flex-1 flex flex-col">
+                <label htmlFor="ai-draft-message" className="block text-[11px] font-semibold text-[#64748b] mb-1">
+                  Message
+                </label>
+                <textarea
+                  id="ai-draft-message"
+                  rows={10}
+                  value={activeDraft.message}
+                  onChange={(e) => updateActiveDraft('message', e.target.value)}
+                  className="flex-1 w-full rounded-xl border border-[#E6E0D4] bg-[#FAF7F2] p-3 text-xs text-[#1e293b] leading-relaxed focus:outline-none focus:border-[#d98200]"
+                />
+              </div>
+            </div>
+          ) : (
+            <pre className="flex-1 whitespace-pre-wrap font-sans text-xs text-[#1e293b] bg-[#FAF7F2] border border-[#E6E0D4] rounded-xl p-4 leading-relaxed">
+              {previewText || 'Select a reminder row to preview the message.'}
+            </pre>
+          )}
         </div>
       </div>
 
