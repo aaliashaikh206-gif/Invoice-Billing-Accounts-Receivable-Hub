@@ -426,7 +426,7 @@ export default function InvoicesPage({ allowDelete = true }) {
                         className="w-full rounded-lg border border-[#E6E0D4] px-2.5 py-2 text-xs text-[#1e293b]"
                       >
                         <option value="percent">Percent (%)</option>
-                        <option value="flat">Flat ($)</option>
+                        <option value="flat">Flat (₹)</option>
                       </select>
                     </div>
                     <div>

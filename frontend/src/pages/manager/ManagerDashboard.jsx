@@ -184,7 +184,7 @@ export default function ManagerDashboard() {
                   tick={{ fontSize: 12, fill: '#64748b' }}
                   axisLine={false}
                   tickLine={false}
-                  tickFormatter={(v) => `$${Math.round(v / 1000)}k`}
+                  tickFormatter={(v) => `₹${Math.round(v / 1000)}k`}
                 />
                 <Tooltip
                   formatter={(val) => formatCurrency(val)}

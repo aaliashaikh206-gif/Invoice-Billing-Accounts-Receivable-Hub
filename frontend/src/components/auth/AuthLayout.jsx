@@ -2,9 +2,9 @@ import React from 'react';
 import { ShieldCheck, CheckCircle2, Clock, ArrowUpRight } from 'lucide-react';
 
 const SAMPLE_INVOICES = [
-  { id: 'INV-2026-0412', client: 'Northstar Logistics', amount: '$24,800.00', status: 'Paid', tone: 'emerald' },
-  { id: 'INV-2026-0418', client: 'Apex Industrial Corp', amount: '$18,450.00', status: 'Due in 4d', tone: 'amber' },
-  { id: 'INV-2026-0409', client: 'Meridian Retail Group', amount: '$9,200.00', status: 'Partial', tone: 'stone' },
+  { id: 'INV-2026-0412', client: 'Northstar Logistics', amount: '₹24,800.00', status: 'Paid', tone: 'emerald' },
+  { id: 'INV-2026-0418', client: 'Apex Industrial Corp', amount: '₹18,450.00', status: 'Due in 4d', tone: 'amber' },
+  { id: 'INV-2026-0409', client: 'Meridian Retail Group', amount: '₹9,200.00', status: 'Partial', tone: 'stone' },
 ];
 
 export default function AuthLayout({ children, heading, subheading }) {
@@ -61,7 +61,7 @@ export default function AuthLayout({ children, heading, subheading }) {
               <div>
                 <p className="text-xs text-[#64748b] font-medium">Illustrative collections (MTD)</p>
                 <p className="text-2xl font-bold text-[#1e293b] tracking-tight mt-0.5 tabular-nums">
-                  $148,250.00
+                  ₹1,48,250.00
                 </p>
               </div>
               <div className="text-right">

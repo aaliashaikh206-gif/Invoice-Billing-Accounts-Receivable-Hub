@@ -236,7 +236,7 @@ export default function PortalPaymentsPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-[#1e293b] mb-1">
-                      Amount ($)
+                      Amount (₹)
                     </label>
                     <input
                       type="number"

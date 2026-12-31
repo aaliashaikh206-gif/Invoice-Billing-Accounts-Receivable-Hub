@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  DollarSign,
+  IndianRupee,
   FileText,
   CheckCircle2,
   Clock,
@@ -133,7 +133,7 @@ export default function AdminDashboard() {
           title="Net Invoiced (incl. tax)"
           value={formatCurrency(metrics.totalRevenue)}
           subtitle="Gross invoices less applied credits"
-          icon={DollarSign}
+          icon={IndianRupee}
           tone="amber"
         />
         <MetricCard
@@ -212,7 +212,7 @@ export default function AdminDashboard() {
                   tick={{ fontSize: 12, fill: '#64748b' }}
                   axisLine={false}
                   tickLine={false}
-                  tickFormatter={(v) => `$${Math.round(v / 1000)}k`}
+                  tickFormatter={(v) => `₹${Math.round(v / 1000)}k`}
                 />
                 <Tooltip
                   formatter={(value) => formatCurrency(value)}

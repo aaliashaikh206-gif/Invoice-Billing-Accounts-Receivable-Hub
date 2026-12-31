@@ -13,7 +13,7 @@ import {
   Pie,
   Cell,
 } from 'recharts';
-import { DollarSign, Clock, AlertTriangle, CalendarClock, Sparkles, Loader2 } from 'lucide-react';
+import { IndianRupee, Clock, AlertTriangle, CalendarClock, Sparkles, Loader2 } from 'lucide-react';
 import { useBilling } from '../../context/BillingContext';
 import { api } from '../../utils/authStorage';
 import { formatCurrency } from '../../utils/formatters';
@@ -255,7 +255,7 @@ export default function ReportsPage() {
           title="Total Cash Collected"
           value={formatCurrency(metrics.totalReceived)}
           subtitle="All settled payments"
-          icon={DollarSign}
+          icon={IndianRupee}
           tone="emerald"
         />
         <MetricCard
@@ -294,7 +294,7 @@ export default function ReportsPage() {
                   tick={{ fontSize: 12, fill: '#64748b' }}
                   axisLine={false}
                   tickLine={false}
-                  tickFormatter={(v) => `$${Math.round(v / 1000)}k`}
+                  tickFormatter={(v) => `₹${Math.round(v / 1000)}k`}
                 />
                 <Tooltip
                   formatter={(val) => formatCurrency(val)}
@@ -361,7 +361,7 @@ export default function ReportsPage() {
                 <XAxis
                   type="number"
                   tick={{ fontSize: 11, fill: '#64748b' }}
-                  tickFormatter={(v) => `$${Math.round(v / 1000)}k`}
+                  tickFormatter={(v) => `₹${Math.round(v / 1000)}k`}
                 />
                 <YAxis
                   type="category"
